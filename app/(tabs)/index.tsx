@@ -1,98 +1,139 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React from 'react';
+import { View, Text, StyleSheet, FlatList, TextInput, Button } from 'react-native';
+import { RadioButton } from 'react-native-paper';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const initialFilms = [
+  { id: '1', title: 'Inception', coment: 'A mind-bending thriller about dreams within dreams.' , type: '🎬' },
+  { id: '2', title: 'The Matrix', coment: 'A hacker discovers the nature of his reality and his role in the war against its controllers.', type: '🎬' },
+  { id: '3', title: 'Friends', coment: 'A group of friends navigate life and love in New York City.', type: '📺' },
+  { id: '4', title: 'Breaking Bad', coment: 'A high school chemistry teacher turned methamphetamine producer.', type: '📺' },
+];
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const [name, setName] = React.useState('');
+  const [coment, setComent] = React.useState('');
+  const [type, setType] = React.useState('');
+  const [films, setFilms] = React.useState(initialFilms);
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const handleAdd = () => {
+    if (name && coment && type) {
+      const newItem = { id: (films.length + 1).toString(), title: name, coment, type };
+      setFilms(prev => [...prev, newItem]);
+      setName('');
+      setComent('');
+      setType('');
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>My Favorite Films and Series</Text>
+
+      <View style={styles.form}>
+        <TextInput
+          style={styles.input}
+          placeholder="Title"
+          value={name}
+          onChangeText={setName}
+        />
+        <TextInput
+          style={[styles.input, styles.multiline]}
+          placeholder="Comment"
+          value={coment}
+          onChangeText={setComent}
+          multiline
+          numberOfLines={2}
+        />
+
+        <Text style={styles.radioLabel}>Select Type:</Text>
+        <RadioButton.Group onValueChange={(value: string) => setType(value)} value={type}>
+          <RadioButton.Item label="Film 🎬" value="🎬" />
+          <RadioButton.Item label="Series 📺" value="📺" />
+        </RadioButton.Group>
+
+        <View style={styles.buttonContainer}>
+          <Button title="Add" onPress={handleAdd} />
+        </View>
+      </View>
+
+      <Text style={styles.length}>Number of Films and Series: {films.length}</Text>
+
+      <FlatList
+        style={styles.list}
+        data={films}
+        keyExtractor={item => item.id}
+        renderItem={({ item }) => (
+          <View style={styles.item}>
+            <Text style={styles.itemTitle}>{item.type} {item.title}</Text>
+            <Text style={styles.itemComent}>{item.coment}</Text>
+          </View>
+        )}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  container: {
+    flex: 1,
+    padding: 20,
+    backgroundColor: '#f5f5f5',
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginVertical: 20,
+    textAlign: 'center',
+  },
+  input: {
+    width: '50%',
+    height: 40,
+    borderColor: '#ccc',
+    borderWidth: 1,
+    marginBottom: 10,
+    paddingHorizontal: 10,
+    backgroundColor: '#fff',
+  },
+  length: {
+    fontSize: 16,
+    marginVertical: 10,
+  },
+  form: {
+    width: '100%',
     alignItems: 'center',
-    gap: 8,
+    marginBottom: 10,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  multiline: {
+    width: '70%',
+    height: 70,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  radioLabel: {
+    alignSelf: 'flex-start',
+    marginTop: 6,
+    marginBottom: 4,
+    fontWeight: '600',
+  },
+  buttonContainer: {
+    width: '60%',
+    marginTop: 8,
+  },
+  list: {
+    marginTop: 10,
+  },
+  item: {
+    backgroundColor: '#fff',
+    padding: 15,
+    marginBottom: 10,
+    borderRadius: 5,
+  },
+  itemTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  itemComent: {
+    fontSize: 14,
+    marginTop: 5,
   },
 });
+
+
